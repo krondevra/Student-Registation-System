@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head">
+    <div>
+        <p class="eyebrow">Lecturer area</p>
+        <h1>Lecture sessions</h1>
+        <p class="muted">Create a lecture session and share the generated QR code or registration link with students.</p>
+    </div>
+    <a class="button secondary" href="/lecturer/report">Open attendance report</a>
+</section>
+<div class="grid two">
+    <section class="card">
+        <h2>Create lecture session</h2>
+        <form class="stack" method="post" action="/lecturer/sessions/create">
+            <label>Course
+                <select name="course_id" required>
+                    {% for course in courses %}
+                    <option value="{{ course.id }}">{{ course.code }} - {{ course.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Lecture topic
+                <input name="topic" value="Object-oriented design review" required>
+            </label>
+            <label>Room
+                <input name="room" value="Auditorium 305" required>
+            </label>
+            <div class="row">
+                <label>Date
+                    <input name="session_date" type="date" value="{{ today }}" required>
+                </label>
+                <label>Start time
+                    <input name="start_time" type="time" value="{{ now }}" required>
+                </label>
+            </div>
+            <button class="button primary" type="submit">Create session</button>
+        </form>
+    </section>
+    <section class="card">
+        <h2>Existing sessions</h2>
+        <table>
+            <thead><tr><th>Course</th><th>Topic</th><th>Date</th><th>Registered</th><th></th></tr></thead>
+            <tbody>
+            {% for session in sessions %}
+            <tr>
+                <td>{{ session.course_code }}</td>
+                <td>{{ session.topic }}</td>
+                <td>{{ session.session_date }} {{ session.start_time }}</td>
+                <td>{{ session.attendance_count }}</td>
+                <td><a href="/lecturer/session/{{ session.id }}">Open</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="muted">No sessions have been created yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head">
+    <div>
+        <p class="eyebrow">Student area</p>
+        <h1>Attendance history</h1>
+        <p class="muted">Open a lecturer's QR link to register attendance for an active lecture session.</p>
+    </div>
+</section>
+<div class="grid two">
+    <section class="card">
+        <h2>My enrolled courses</h2>
+        <table>
+            <thead><tr><th>Code</th><th>Course</th><th>Enrolled at</th></tr></thead>
+            <tbody>
+            {% for course in enrolments %}
+            <tr><td>{{ course.code }}</td><td>{{ course.name }}</td><td>{{ course.enrolled_at }}</td></tr>
+            {% else %}
+            <tr><td colspan="3" class="muted">No enrolments found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section class="card">
+        <h2>Registered attendance</h2>
+        <table>
+            <thead><tr><th>Date</th><th>Course</th><th>Lecture</th><th>Registered at</th></tr></thead>
+            <tbody>
+            {% for item in history %}
+            <tr>
+                <td>{{ item.session_date }} {{ item.start_time }}</td>
+                <td>{{ item.course_code }}</td>
+                <td>{{ item.topic }}</td>
+                <td>{{ item.registered_at }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="muted">No attendance records yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}

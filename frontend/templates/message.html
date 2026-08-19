@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="result-card card {{ 'ok' if success else 'bad' }}">
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <a class="button secondary" href="/">Go to dashboard</a>
+</section>
+{% endblock %}

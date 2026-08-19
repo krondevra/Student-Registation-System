@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="result-card card {{ 'ok' if result.success else 'bad' }}">
+    <p class="eyebrow">Attendance registration</p>
+    <h1>{{ result.title }}</h1>
+    <p>{{ result.message }}</p>
+    <div class="actions">
+        {% if user.role == 'student' %}<a class="button primary" href="/student/dashboard">Open my history</a>{% endif %}
+        <a class="button secondary" href="/">Go to dashboard</a>
+    </div>
+</section>
+{% endblock %}

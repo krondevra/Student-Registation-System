@@ -1,0 +1,39 @@
+Student Registration System metrics
+
+System metrics:
+  NC: 22
+  NOM: 58
+  DIT: 1
+  LOC: 732
+
+Average class metrics:
+  WMC: 2.64
+  NOC: 0.14
+  DIT: 0.14
+  CBO: 1.18
+  RFC: 6.5
+  LCOM: 1.91
+
+Class metrics:
+  AdminService (services.py): WMC=2, NOC=0, DIT=0, CBO=4, RFC=8, LCOM=0
+  Administrator (models.py): WMC=1, NOC=0, DIT=1, CBO=1, RFC=2, LCOM=0
+  AttendanceRecord (models.py): WMC=1, NOC=0, DIT=0, CBO=0, RFC=1, LCOM=0
+  AttendanceRepository (repositories.py): WMC=5, NOC=0, DIT=0, CBO=1, RFC=12, LCOM=10
+  AttendanceResult (models.py): WMC=1, NOC=0, DIT=0, CBO=0, RFC=1, LCOM=0
+  AttendanceService (services.py): WMC=3, NOC=0, DIT=0, CBO=5, RFC=14, LCOM=0
+  AuthService (services.py): WMC=2, NOC=0, DIT=0, CBO=2, RFC=6, LCOM=0
+  Course (models.py): WMC=1, NOC=0, DIT=0, CBO=0, RFC=1, LCOM=0
+  CourseRepository (repositories.py): WMC=4, NOC=0, DIT=0, CBO=1, RFC=10, LCOM=6
+  CourseService (services.py): WMC=4, NOC=0, DIT=0, CBO=2, RFC=9, LCOM=0
+  Enrollment (models.py): WMC=1, NOC=0, DIT=0, CBO=0, RFC=1, LCOM=0
+  EnrollmentRepository (repositories.py): WMC=3, NOC=0, DIT=0, CBO=0, RFC=8, LCOM=3
+  LectureService (services.py): WMC=5, NOC=0, DIT=0, CBO=3, RFC=16, LCOM=0
+  LectureSession (models.py): WMC=3, NOC=0, DIT=0, CBO=0, RFC=4, LCOM=3
+  LectureSessionRepository (repositories.py): WMC=5, NOC=0, DIT=0, CBO=1, RFC=13, LCOM=10
+  Lecturer (models.py): WMC=1, NOC=0, DIT=1, CBO=1, RFC=2, LCOM=0
+  QRCodeService (qr_service.py): WMC=1, NOC=0, DIT=0, CBO=0, RFC=7, LCOM=0
+  ReportService (services.py): WMC=2, NOC=0, DIT=0, CBO=1, RFC=4, LCOM=0
+  SessionManager (auth.py): WMC=4, NOC=0, DIT=0, CBO=2, RFC=9, LCOM=4
+  Student (models.py): WMC=1, NOC=0, DIT=1, CBO=1, RFC=2, LCOM=0
+  User (models.py): WMC=4, NOC=3, DIT=0, CBO=0, RFC=4, LCOM=0
+  UserRepository (repositories.py): WMC=4, NOC=0, DIT=0, CBO=1, RFC=9, LCOM=6

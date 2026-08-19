@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head">
+    <div>
+        <p class="eyebrow">Lecturer area</p>
+        <h1>Attendance report</h1>
+        <p class="muted">The table lists all attendance registrations for sessions created by the current lecturer.</p>
+    </div>
+    <a class="button secondary" href="/lecturer/dashboard">Back to sessions</a>
+</section>
+<section class="card">
+    <table>
+        <thead><tr><th>Date</th><th>Course</th><th>Lecture</th><th>Student</th><th>Status</th><th>Registered at</th></tr></thead>
+        <tbody>
+        {% for item in report %}
+        <tr>
+            <td>{{ item.session_date }} {{ item.start_time }}</td>
+            <td>{{ item.course_code }}</td>
+            <td>{{ item.topic }}</td>
+            <td>{{ item.student_name }} ({{ item.student_username }})</td>
+            <td><span class="badge">{{ item.status }}</span></td>
+            <td>{{ item.registered_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">No attendance has been registered yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

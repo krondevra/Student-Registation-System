@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head">
+    <div>
+        <p class="eyebrow">QR registration</p>
+        <h1>{{ session.topic }}</h1>
+        <p class="muted">{{ course.code }} - {{ course.name }} · {{ session.session_date }} {{ session.start_time }} · {{ session.room }}</p>
+    </div>
+    <a class="button secondary" href="/lecturer/dashboard">Back to dashboard</a>
+</section>
+<div class="grid two">
+    <section class="card center-card">
+        <h2>QR code</h2>
+        <img class="qr" src="{{ qr_data_url }}" alt="QR code for attendance registration">
+        <p class="muted">Students must be logged in with a student account and enrolled in the course.</p>
+    </section>
+    <section class="card">
+        <h2>Registration link</h2>
+        <p><a class="long-link" href="{{ registration_url }}">{{ registration_url }}</a></p>
+        <div class="stat-box">
+            <span class="stat-number">{{ attendance_count }}</span>
+            <span class="stat-label">registered students</span>
+        </div>
+    </section>
+</div>
+{% endblock %}

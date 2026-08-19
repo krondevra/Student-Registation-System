@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title or 'Student Registration System' }}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">Student Registration System</a>
+    {% if user %}
+    <nav class="nav">
+        {% if user.role == 'student' %}
+        <a href="/student/dashboard">Student dashboard</a>
+        {% elif user.role == 'lecturer' %}
+        <a href="/lecturer/dashboard">Lecturer dashboard</a>
+        <a href="/lecturer/report">Attendance report</a>
+        {% elif user.role == 'administrator' %}
+        <a href="/admin/overview">Admin overview</a>
+        {% endif %}
+        <span class="user-pill">{{ user.full_name }} · {{ user.role }}</span>
+        <a class="button ghost" href="/logout">Logout</a>
+    </nav>
+    {% endif %}
+</header>
+<main class="page">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

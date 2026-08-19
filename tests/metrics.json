@@ -1,0 +1,225 @@
+{
+  "system": {
+    "NC": 22,
+    "NOM": 58,
+    "DIT": 1,
+    "LOC": 732
+  },
+  "averages": {
+    "WMC": 2.64,
+    "NOC": 0.14,
+    "DIT": 0.14,
+    "CBO": 1.18,
+    "RFC": 6.5,
+    "LCOM": 1.91
+  },
+  "classes": {
+    "SessionManager": {
+      "file": "auth.py",
+      "WMC": 4,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 2,
+      "RFC": 9,
+      "LCOM": 4
+    },
+    "User": {
+      "file": "models.py",
+      "WMC": 4,
+      "NOC": 3,
+      "DIT": 0,
+      "CBO": 0,
+      "RFC": 4,
+      "LCOM": 0
+    },
+    "Student": {
+      "file": "models.py",
+      "WMC": 1,
+      "NOC": 0,
+      "DIT": 1,
+      "CBO": 1,
+      "RFC": 2,
+      "LCOM": 0
+    },
+    "Lecturer": {
+      "file": "models.py",
+      "WMC": 1,
+      "NOC": 0,
+      "DIT": 1,
+      "CBO": 1,
+      "RFC": 2,
+      "LCOM": 0
+    },
+    "Administrator": {
+      "file": "models.py",
+      "WMC": 1,
+      "NOC": 0,
+      "DIT": 1,
+      "CBO": 1,
+      "RFC": 2,
+      "LCOM": 0
+    },
+    "Course": {
+      "file": "models.py",
+      "WMC": 1,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 0,
+      "RFC": 1,
+      "LCOM": 0
+    },
+    "Enrollment": {
+      "file": "models.py",
+      "WMC": 1,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 0,
+      "RFC": 1,
+      "LCOM": 0
+    },
+    "LectureSession": {
+      "file": "models.py",
+      "WMC": 3,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 0,
+      "RFC": 4,
+      "LCOM": 3
+    },
+    "AttendanceRecord": {
+      "file": "models.py",
+      "WMC": 1,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 0,
+      "RFC": 1,
+      "LCOM": 0
+    },
+    "AttendanceResult": {
+      "file": "models.py",
+      "WMC": 1,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 0,
+      "RFC": 1,
+      "LCOM": 0
+    },
+    "QRCodeService": {
+      "file": "qr_service.py",
+      "WMC": 1,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 0,
+      "RFC": 7,
+      "LCOM": 0
+    },
+    "UserRepository": {
+      "file": "repositories.py",
+      "WMC": 4,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 1,
+      "RFC": 9,
+      "LCOM": 6
+    },
+    "CourseRepository": {
+      "file": "repositories.py",
+      "WMC": 4,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 1,
+      "RFC": 10,
+      "LCOM": 6
+    },
+    "EnrollmentRepository": {
+      "file": "repositories.py",
+      "WMC": 3,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 0,
+      "RFC": 8,
+      "LCOM": 3
+    },
+    "LectureSessionRepository": {
+      "file": "repositories.py",
+      "WMC": 5,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 1,
+      "RFC": 13,
+      "LCOM": 10
+    },
+    "AttendanceRepository": {
+      "file": "repositories.py",
+      "WMC": 5,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 1,
+      "RFC": 12,
+      "LCOM": 10
+    },
+    "AuthService": {
+      "file": "services.py",
+      "WMC": 2,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 2,
+      "RFC": 6,
+      "LCOM": 0
+    },
+    "CourseService": {
+      "file": "services.py",
+      "WMC": 4,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 2,
+      "RFC": 9,
+      "LCOM": 0
+    },
+    "LectureService": {
+      "file": "services.py",
+      "WMC": 5,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 3,
+      "RFC": 16,
+      "LCOM": 0
+    },
+    "AttendanceService": {
+      "file": "services.py",
+      "WMC": 3,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 5,
+      "RFC": 14,
+      "LCOM": 0
+    },
+    "ReportService": {
+      "file": "services.py",
+      "WMC": 2,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 1,
+      "RFC": 4,
+      "LCOM": 0
+    },
+    "AdminService": {
+      "file": "services.py",
+      "WMC": 2,
+      "NOC": 0,
+      "DIT": 0,
+      "CBO": 4,
+      "RFC": 8,
+      "LCOM": 0
+    }
+  },
+  "file_loc": {
+    "auth.py": 27,
+    "database.py": 127,
+    "main.py": 164,
+    "models.py": 82,
+    "qr_service.py": 10,
+    "repositories.py": 222,
+    "services.py": 100
+  }
+}

@@ -1,0 +1,6 @@
+$ /opt/pyvenv/bin/python3 -m pytest -q /mnt/data/Student_registration_system/tests
+
+.........                                                                [100%]
+9 passed in 6.01s
+
+Exit code: 0
