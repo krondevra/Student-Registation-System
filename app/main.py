@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import os
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote
@@ -60,6 +61,13 @@ def dashboard_for_role(role: str) -> str:
     if role == "administrator":
         return "/admin/overview"
     return "/login"
+
+
+def public_base_url(request: Request) -> str:
+    configured_url = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if configured_url:
+        return configured_url
+    return str(request.base_url).rstrip("/")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -155,7 +163,7 @@ def lecturer_session_detail(request: Request, session_id: int):
     if session is None or session.lecturer_id != user.id:
         return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Not found", "message": "Lecture session was not found.", "success": False}, status_code=404)
     course = CourseRepository().get(session.course_id)
-    registration_url = str(request.base_url).rstrip("/") + session.registration_path()
+    registration_url = public_base_url(request) + session.registration_path()
     qr_data_url = qr_service.make_data_url(registration_url)
     attendance_count = AttendanceService().attendance.count_for_session(session.id)
     return templates.TemplateResponse(

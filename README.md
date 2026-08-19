@@ -1,11 +1,11 @@
 # Student Registration System
 
-This is a working Python web prototype for a Software Engineering / Individual Project 3 course project. The system demonstrates lecture attendance registration through QR codes or direct registration links.
+A Python/FastAPI web prototype for a Software Engineering / Individual Project 3 course project. The system demonstrates lecture attendance registration with QR codes and role-based access.
 
 ## Implemented functionality
 
-- Login system with roles: student, lecturer, administrator.
-- Demo accounts created automatically during database initialization.
+- Login system with student, lecturer, and administrator roles.
+- Automatically created demo accounts.
 - Lecturer dashboard.
 - Lecture session creation.
 - QR code and registration link generation.
@@ -14,23 +14,27 @@ This is a working Python web prototype for a Software Engineering / Individual P
 - Duplicate attendance prevention.
 - Student attendance history.
 - Lecturer attendance report.
-- Administrator overview for users, courses, enrolments, and sessions.
+- Administrator users/courses overview page.
 - SQLite database storage.
-- Clean browser UI suitable for demonstration.
-- Automated tests and saved test results.
-- Metrics script for class and system metrics useful for Chidamber and Kemerer analysis.
+- Clean browser UI for demonstration.
 - PlantUML visual model files.
+- Automated tests and metrics scripts.
 
 ## Demo accounts
 
 | Role | Username | Password |
 |---|---|---|
-| Student | student1 | password123 |
-| Student | student2 | password123 |
-| Lecturer | lecturer1 | password123 |
-| Administrator | admin1 | password123 |
+| Student | `student1` | `password123` |
+| Student | `student2` | `password123` |
+| Lecturer | `lecturer1` | `password123` |
+| Administrator | `admin1` | `password123` |
 
-## Quick start
+Demo enrolments:
+
+- `student1` is enrolled in `SE101 - Software Engineering`.
+- `student2` is enrolled in `SE101 - Software Engineering` and `DB201 - Database Design`.
+
+## Local run
 
 ```bash
 cd Student_registration_system
@@ -38,62 +42,109 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-Open the printed local URL:
+Open:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-## Manual commands
+## LAN run for access from another device
 
-Create or refresh the database:
+Use this when the lecturer runs the server on a laptop and a student opens the system from another device on the same Wi-Fi/network.
 
 ```bash
-python -c "from app.database import init_db; init_db(reset=True)"
+cd Student_registration_system
+chmod +x run_lan.sh
+./run_lan.sh
 ```
 
-Run the server:
+The script prints a LAN URL similar to:
 
-```bash
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```text
+http://192.168.1.25:8000
 ```
 
-Run tests and save results:
+Open that URL on the student's device. The lecturer should also open the application through the LAN URL when showing or copying QR links. Otherwise, a QR code generated from `127.0.0.1` or `localhost` will point back to the student's own device instead of the lecturer's laptop.
+
+If automatic IP detection is wrong, set the public URL manually:
 
 ```bash
+PUBLIC_BASE_URL=http://YOUR_LAPTOP_IP:8000 ./run_lan.sh
+```
+
+If another device cannot open the URL, check that both devices are on the same network and that the laptop firewall allows incoming connections to port `8000`.
+
+## Automated checks
+
+Run all available checks:
+
+```bash
+cd Student_registration_system
+chmod +x check_project.sh
+./check_project.sh
+```
+
+The script runs:
+
+- `scripts/calculate_metrics.py`
+- `scripts/run_tests.py`
+- `scripts/full_system_check.py`
+
+Generated result files:
+
+- `tests/test_results.txt`
+- `tests/full_system_check.txt`
+- `tests/metrics.txt`
+- `tests/metrics.json`
+
+## Individual test commands
+
+Run pytest tests only:
+
+```bash
+source venv/bin/activate
 python scripts/run_tests.py
 ```
 
-Calculate metrics:
+Run the full system check only:
 
 ```bash
+source venv/bin/activate
+python scripts/full_system_check.py
+```
+
+Run metrics only:
+
+```bash
+source venv/bin/activate
 python scripts/calculate_metrics.py
 ```
 
-Generate PlantUML diagrams if PlantUML is installed:
+## Visual model
+
+PlantUML source files are located in `puml/`.
+
+To generate PNG diagrams locally, install PlantUML and run:
 
 ```bash
 python scripts/generate_diagrams.py
 ```
 
-Capture browser screenshots if Playwright and Chromium are available:
+If PlantUML is not installed, the `.puml` files remain usable as the visual model source files.
 
-```bash
-python scripts/capture_screenshots.py
+## Project structure
+
+```text
+Student_registration_system/
+├── setup.sh
+├── run_lan.sh
+├── check_project.sh
+├── README.md
+├── app/
+├── frontend/
+├── puml/
+├── diagrams/
+├── screenshots/
+├── scripts/
+└── tests/
 ```
-
-## Main files
-
-- `app/main.py` — FastAPI routes and page controllers.
-- `app/database.py` — SQLite schema, initialization, and demo data.
-- `app/models.py` — domain classes.
-- `app/repositories.py` — database access layer.
-- `app/services.py` — business logic layer.
-- `app/auth.py` — simple session handling.
-- `app/qr_service.py` — QR code generation.
-- `frontend/templates/` — HTML templates.
-- `frontend/static/styles.css` — UI styling.
-- `puml/` — PlantUML visual model.
-- `scripts/run_tests.py` — automated test runner.
-- `scripts/calculate_metrics.py` — metrics extraction script.
-- `scripts/capture_screenshots.py` — screenshot capture script.
