@@ -61,6 +61,11 @@ def main() -> int:
     clear_sessions()
 
     with TestClient(app) as client:
+        # 0. Reused generic web health/security component.
+        response = client.get("/health")
+        runner.expect("Health endpoint", response.status_code == 200 and response.json().get("status") == "ok", f"status={response.status_code}")
+        runner.expect("Security headers", response.headers.get("X-Content-Type-Options") == "nosniff" and response.headers.get("X-Frame-Options") == "DENY")
+
         # 1. Login as lecturer.
         response = login(client, "lecturer1")
         runner.expect("Lecturer login", response.status_code == 303 and response.headers.get("location") == "/lecturer/dashboard", f"status={response.status_code}")

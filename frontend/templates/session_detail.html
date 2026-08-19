@@ -29,6 +29,7 @@
     <section class="card">
         <h2>Registration link</h2>
         <p><a class="long-link" href="{{ registration_url }}">{{ registration_url }}</a></p>
+        <button class="button secondary" type="button" onclick="copyText('{{ registration_url }}')">Copy link</button>
         <div class="stat-box">
             <span class="stat-number">{{ attendance_count }}</span>
             <span class="stat-label">registered students</span>

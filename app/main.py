@@ -14,6 +14,7 @@ from .database import init_db
 from .qr_service import QRCodeService
 from .repositories import CourseRepository, LectureSessionRepository
 from .services import AdminService, AttendanceService, AuthService, CourseService, LectureService, ReportService
+from .web_common import add_security_headers, health_payload
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -27,6 +28,7 @@ async def lifespan(application: FastAPI):
 
 
 app = FastAPI(title="Student Registration System", lifespan=lifespan)
+app.middleware("http")(add_security_headers)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 templates = Jinja2Templates(directory=str(TEMPLATE_DIR))
 
@@ -68,6 +70,11 @@ def public_base_url(request: Request) -> str:
     if configured_url:
         return configured_url
     return str(request.base_url).rstrip("/")
+
+
+@app.get("/health")
+def health_check():
+    return health_payload()
 
 
 

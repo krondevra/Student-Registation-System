@@ -56,6 +56,14 @@ def test_login_for_demo_user(client):
     assert "srs_session" in response.headers.get("set-cookie", "")
 
 
+def test_health_endpoint_and_security_headers(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+
+
 def test_lecturer_can_create_lecture_session(client):
     session_id, token = create_session_as_lecturer(client)
     assert session_id > 0

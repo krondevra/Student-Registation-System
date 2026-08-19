@@ -54,6 +54,19 @@ The check results are saved in:
 - `tests/metrics.txt`
 - `tests/metrics.json`
 
+## Reused generic web components
+
+This project keeps the attendance logic specific to the Student Registration System, but it also reuses/adapts several generic web-project components from an earlier LocalGPT shell-script project:
+
+- readable shell generator workflow with `cat <<EOF` file creation;
+- FastAPI static-file application structure;
+- simple HTTP security headers middleware;
+- `/health` endpoint for checking that the application is running;
+- reusable browser helper for copying text to clipboard;
+- responsive card/table-based UI ideas.
+
+The reused parts are generic infrastructure only. Attendance logic, database tables, QR workflow, roles, tests and UML model are specific to this course project.
+
 ## If virtual environment is broken
 
 The scripts automatically recreate `venv` if `venv/bin/activate` is missing. Manual repair command:
