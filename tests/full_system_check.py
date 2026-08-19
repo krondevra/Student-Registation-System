@@ -1,9 +1,3 @@
-"""End-to-end system check for the Student Registration System.
-
-The script uses FastAPI TestClient, a temporary SQLite database, and the real
-application routes. It does not require a running web server.
-"""
-
 from __future__ import annotations
 
 import os
@@ -61,16 +55,13 @@ def main() -> int:
     clear_sessions()
 
     with TestClient(app) as client:
-        # 0. Reused generic web health/security component.
         response = client.get("/health")
         runner.expect("Health endpoint", response.status_code == 200 and response.json().get("status") == "ok", f"status={response.status_code}")
         runner.expect("Security headers", response.headers.get("X-Content-Type-Options") == "nosniff" and response.headers.get("X-Frame-Options") == "DENY")
 
-        # 1. Login as lecturer.
         response = login(client, "lecturer1")
         runner.expect("Lecturer login", response.status_code == 303 and response.headers.get("location") == "/lecturer/dashboard", f"status={response.status_code}")
 
-        # 2. Create a Database Design lecture session.
         response = client.post(
             "/lecturer/sessions/create",
             data={
@@ -95,12 +86,10 @@ def main() -> int:
         token = session["token"] if session else ""
         runner.expect("Session stored in SQLite", session is not None and bool(token), f"session_id={session_id}")
 
-        # 3. QR and registration link generation.
         response = client.get(f"/lecturer/session/{session_id}")
         qr_ok = response.status_code == 200 and "data:image/png;base64" in response.text and f"/a/{token}" in response.text
         runner.expect("QR code and registration link generated", qr_ok, f"status={response.status_code}")
 
-        # 4. Student dashboard shows active sessions without direct registration or browser QR scanner buttons.
         logout(client)
         response = login(client, "student2")
         runner.expect("Student2 login", response.status_code == 303 and response.headers.get("location") == "/student/dashboard", f"status={response.status_code}")
@@ -108,27 +97,22 @@ def main() -> int:
         active_ok = response.status_code == 200 and "Scan QR / enter code" not in response.text and "/student/scan" not in response.text and "Register now" not in response.text and f"/a/{token}" not in response.text and "Scan classroom QR code" in response.text and "Full system check lecture" in response.text
         runner.expect("Student active sessions without direct registration button", active_ok, f"status={response.status_code}")
 
-        # 5. Enrolled student registers attendance through the QR/link attendance endpoint.
         response = client.get(f"/a/{token}")
         runner.expect("Student2 attendance registration", response.status_code == 200 and "Attendance registered" in response.text, f"status={response.status_code}")
 
-        # 5. Duplicate attendance is blocked.
         response = client.get(f"/a/{token}")
         runner.expect("Duplicate attendance prevention", response.status_code == 409 and "Duplicate registration prevented" in response.text, f"status={response.status_code}")
 
-        # 6. Student attendance history shows the registered lecture.
         response = client.get("/student/dashboard")
         history_ok = response.status_code == 200 and "Full system check lecture" in response.text and "DB201" in response.text
         runner.expect("Student attendance history", history_ok, f"status={response.status_code}")
 
-        # 7. Student not enrolled in DB201 is blocked.
         logout(client)
         response = login(client, "student1")
         runner.expect("Student1 login", response.status_code == 303, f"status={response.status_code}")
         response = client.get(f"/a/{token}")
         runner.expect("Enrolment check blocks not enrolled student", response.status_code == 409 and "Not enrolled" in response.text, f"status={response.status_code}")
 
-        # 8. Lecturer report shows registered attendance.
         logout(client)
         response = login(client, "lecturer1")
         runner.expect("Lecturer re-login", response.status_code == 303, f"status={response.status_code}")
@@ -136,7 +120,6 @@ def main() -> int:
         report_ok = response.status_code == 200 and "Full system check lecture" in response.text and "Bob Student" in response.text
         runner.expect("Lecturer attendance report", report_ok, f"status={response.status_code}")
 
-        # 9. Admin overview opens and shows users/courses.
         logout(client)
         response = login(client, "admin1")
         runner.expect("Admin login", response.status_code == 303 and response.headers.get("location") == "/admin/overview", f"status={response.status_code}")
@@ -144,7 +127,6 @@ def main() -> int:
         admin_ok = response.status_code == 200 and "Users" in response.text and "Courses" in response.text and "Database Design" in response.text
         runner.expect("Admin users/courses overview", admin_ok, f"status={response.status_code}")
 
-        # 10. Lecturer can close the session and the system stores the closed status.
         logout(client)
         response = login(client, "lecturer1")
         runner.expect("Lecturer login before closing session", response.status_code == 303, f"status={response.status_code}")
@@ -155,7 +137,6 @@ def main() -> int:
             active = connection.execute("SELECT active FROM lecture_sessions WHERE id = ?", (session_id,)).fetchone()[0]
         runner.expect("Closed session stored in SQLite", active == 0, f"active={active}")
 
-        # 11. Database contains exactly one attendance record for the checked session.
         with get_connection() as connection:
             count = connection.execute("SELECT COUNT(*) FROM attendance_records WHERE session_id = ?", (session_id,)).fetchone()[0]
         runner.expect("Attendance database count", count == 1, f"count={count}")

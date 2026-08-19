@@ -3,7 +3,7 @@ set -e
 
 BASE_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_DIR="$BASE_DIR/app"
-VENV_DIR="$BASE_DIR/venv"
+VENV_DIR="$BASE_DIR/.venv"
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8000}"
 
@@ -23,7 +23,7 @@ prepare_venv() {
   fi
 }
 
-mkdir -p "$BASE_DIR/frontend/templates" "$BASE_DIR/frontend/static" "$BASE_DIR/puml" "$BASE_DIR/diagrams" "$BASE_DIR/screenshots" "$BASE_DIR/scripts" "$BASE_DIR/tests"
+mkdir -p "$BASE_DIR/frontend/templates" "$BASE_DIR/frontend/static" "$BASE_DIR/scripts" "$BASE_DIR/tests"
 touch "$APP_DIR/__init__.py"
 
 prepare_venv
@@ -37,9 +37,8 @@ init_db(reset=False)
 print(f"SQLite database is ready: {get_db_path()}")
 PY
 
-python "$BASE_DIR/scripts/generate_diagrams.py"
 python "$BASE_DIR/scripts/calculate_metrics.py"
-python "$BASE_DIR/scripts/run_tests.py"
+python "$BASE_DIR/tests/run_tests.py"
 
 cat <<EOF2
 

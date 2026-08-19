@@ -2,7 +2,7 @@
 set -e
 
 BASE_DIR="$(cd "$(dirname "$0")" && pwd)"
-VENV_DIR="$BASE_DIR/venv"
+VENV_DIR="$BASE_DIR/.venv"
 
 prepare_venv() {
   if [ -d "$VENV_DIR" ] && [ ! -f "$VENV_DIR/bin/activate" ]; then
@@ -26,8 +26,8 @@ python -m pip install --upgrade pip
 python -m pip install -r "$BASE_DIR/app/requirements.txt"
 
 python "$BASE_DIR/scripts/calculate_metrics.py"
-python "$BASE_DIR/scripts/run_tests.py"
-python "$BASE_DIR/scripts/full_system_check.py"
+python "$BASE_DIR/tests/run_tests.py"
+python "$BASE_DIR/tests/full_system_check.py"
 
 echo
 echo "All available automated checks finished."
