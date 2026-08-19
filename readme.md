@@ -12,7 +12,7 @@ Python/FastAPI web prototype for a student lecture attendance registration syste
 ## Run locally
 
 ```bash
-cd Student_registration_system
+cd app
 chmod +x setup.sh run_lan.sh check_project.sh
 ./setup.sh
 ```
@@ -28,7 +28,7 @@ http://127.0.0.1:8000
 Use this when a student opens the project from another device on the same Wi-Fi/network:
 
 ```bash
-cd Student_registration_system
+cd app
 chmod +x setup.sh run_lan.sh check_project.sh
 ./run_lan.sh
 ```
@@ -42,7 +42,7 @@ http://192.168.0.102:8000
 ## Run checks
 
 ```bash
-cd Student_registration_system
+cd app
 chmod +x check_project.sh
 ./check_project.sh
 ```
