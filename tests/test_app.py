@@ -144,25 +144,23 @@ def test_admin_overview_page(client):
     assert "Software Engineering" in response.text
 
 
-def test_student_dashboard_has_scan_button_and_active_sessions(client):
+def test_student_dashboard_shows_active_sessions_without_browser_qr_scanner(client):
     session_id, token = create_session_as_lecturer(client, course_id=2, topic="Active database lecture")
     client.get("/logout")
     assert login(client, "student2").status_code == 303
     response = client.get("/student/dashboard")
     assert response.status_code == 200
-    assert "Scan QR / enter code" in response.text
+    assert "Scan QR / enter code" not in response.text
+    assert "/student/scan" not in response.text
     assert "Active lecture sessions" in response.text
     assert "Active database lecture" in response.text
     assert f"/a/{token}" in response.text
 
 
-def test_student_scan_page_and_manual_registration_form(client):
+def test_manual_registration_token_route(client):
     _, token = create_session_as_lecturer(client, course_id=2, topic="Manual token lecture")
     client.get("/logout")
     assert login(client, "student2").status_code == 303
-    scan_page = client.get("/student/scan")
-    assert scan_page.status_code == 200
-    assert "Scan attendance QR code" in scan_page.text
     response = client.post(
         "/student/register-token",
         data={"attendance_link_or_code": f"http://127.0.0.1:8000/a/{token}"},

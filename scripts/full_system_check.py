@@ -95,24 +95,15 @@ def main() -> int:
         qr_ok = response.status_code == 200 and "data:image/png;base64" in response.text and f"/a/{token}" in response.text
         runner.expect("QR code and registration link generated", qr_ok, f"status={response.status_code}")
 
-        # 4. Student dashboard shows the scan/manual registration path and active sessions.
+        # 4. Student dashboard shows active sessions without a browser QR scanner button.
         logout(client)
         response = login(client, "student2")
         runner.expect("Student2 login", response.status_code == 303 and response.headers.get("location") == "/student/dashboard", f"status={response.status_code}")
         response = client.get("/student/dashboard")
-        active_ok = response.status_code == 200 and "Scan QR / enter code" in response.text and "Full system check lecture" in response.text
-        runner.expect("Student active sessions and QR scan entry", active_ok, f"status={response.status_code}")
-        response = client.get("/student/scan")
-        runner.expect("Student QR scan/manual code page", response.status_code == 200 and "Scan attendance QR code" in response.text, f"status={response.status_code}")
+        active_ok = response.status_code == 200 and "Scan QR / enter code" not in response.text and "/student/scan" not in response.text and "Full system check lecture" in response.text
+        runner.expect("Student active sessions without browser QR scanner", active_ok, f"status={response.status_code}")
 
-        # 5. Enrolled student registers attendance via the manual link parser.
-        response = client.post(
-            "/student/register-token",
-            data={"attendance_link_or_code": f"http://127.0.0.1:8000/a/{token}"},
-            follow_redirects=False,
-        )
-        manual_ok = response.status_code == 303 and response.headers.get("location") == f"/a/{token}"
-        runner.expect("Manual registration link redirects to attendance endpoint", manual_ok, f"status={response.status_code}")
+        # 5. Enrolled student registers attendance through the QR/link attendance endpoint.
         response = client.get(f"/a/{token}")
         runner.expect("Student2 attendance registration", response.status_code == 200 and "Attendance registered" in response.text, f"status={response.status_code}")
 

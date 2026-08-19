@@ -73,6 +73,7 @@ input, select {
     background: white;
 }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.time-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .button {
     display: inline-flex;
     justify-content: center;
@@ -114,7 +115,7 @@ tr:last-child td { border-bottom: none; }
 .result-card.bad { border-color: #fca5a5; }
 .actions { margin-top: 22px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 860px) {
-    .login-layout, .grid.two { grid-template-columns: 1fr; }
+    .login-layout, .grid.two, .time-row { grid-template-columns: 1fr; }
     .topbar { height: auto; min-height: 64px; flex-wrap: wrap; gap: 12px; padding: 14px 18px; }
     .nav { flex-wrap: wrap; }
     .hero-card { padding: 30px; }

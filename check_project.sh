@@ -4,10 +4,23 @@ set -e
 BASE_DIR="$(cd "$(dirname "$0")" && pwd)"
 VENV_DIR="$BASE_DIR/venv"
 
-if [ ! -d "$VENV_DIR" ]; then
-  python3 -m venv "$VENV_DIR"
-fi
+prepare_venv() {
+  if [ -d "$VENV_DIR" ] && [ ! -f "$VENV_DIR/bin/activate" ]; then
+    echo "Existing virtual environment is incomplete. Recreating: $VENV_DIR"
+    rm -rf "$VENV_DIR"
+  fi
 
+  if [ ! -d "$VENV_DIR" ]; then
+    python3 -m venv "$VENV_DIR"
+  fi
+
+  if [ ! -f "$VENV_DIR/bin/activate" ]; then
+    echo "Error: virtual environment was not created correctly: $VENV_DIR" >&2
+    exit 1
+  fi
+}
+
+prepare_venv
 source "$VENV_DIR/bin/activate"
 python -m pip install --upgrade pip
 python -m pip install -r "$BASE_DIR/app/requirements.txt"

@@ -134,16 +134,6 @@ def student_dashboard(request: Request):
     )
 
 
-@app.get("/student/scan", response_class=HTMLResponse)
-def student_scan_page(request: Request):
-    user = current_user(request)
-    if not user:
-        return login_redirect(request)
-    if not user.is_student():
-        return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Access denied", "message": "Student role is required.", "success": False}, status_code=403)
-    return templates.TemplateResponse(request, "student_scan.html", {"user": user})
-
-
 @app.post("/student/register-token")
 def student_register_token(request: Request, attendance_link_or_code: str = Form("")):
     user = current_user(request)
