@@ -144,7 +144,7 @@ def test_admin_overview_page(client):
     assert "Software Engineering" in response.text
 
 
-def test_student_dashboard_shows_active_sessions_without_browser_qr_scanner(client):
+def test_student_dashboard_shows_active_sessions_without_direct_registration_button(client):
     session_id, token = create_session_as_lecturer(client, course_id=2, topic="Active database lecture")
     client.get("/logout")
     assert login(client, "student2").status_code == 303
@@ -152,25 +152,11 @@ def test_student_dashboard_shows_active_sessions_without_browser_qr_scanner(clie
     assert response.status_code == 200
     assert "Scan QR / enter code" not in response.text
     assert "/student/scan" not in response.text
+    assert "Register now" not in response.text
+    assert f"/a/{token}" not in response.text
     assert "Active lecture sessions" in response.text
     assert "Active database lecture" in response.text
-    assert f"/a/{token}" in response.text
-
-
-def test_manual_registration_token_route(client):
-    _, token = create_session_as_lecturer(client, course_id=2, topic="Manual token lecture")
-    client.get("/logout")
-    assert login(client, "student2").status_code == 303
-    response = client.post(
-        "/student/register-token",
-        data={"attendance_link_or_code": f"http://127.0.0.1:8000/a/{token}"},
-        follow_redirects=False,
-    )
-    assert response.status_code == 303
-    assert response.headers["location"] == f"/a/{token}"
-    registered = client.get(response.headers["location"])
-    assert registered.status_code == 200
-    assert "Attendance registered" in registered.text
+    assert "Scan classroom QR code" in response.text
 
 
 def test_lecturer_can_close_session_and_block_registration(client):

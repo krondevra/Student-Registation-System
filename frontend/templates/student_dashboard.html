@@ -4,7 +4,7 @@
     <div>
         <p class="eyebrow">Student area</p>
         <h1>Attendance dashboard</h1>
-        <p class="muted">Register attendance by opening the QR code link with your phone camera or by selecting an active lecture session below.</p>
+        <p class="muted">Register attendance by scanning the QR code displayed by the lecturer in the classroom. Active sessions are shown here only for information.</p>
     </div>
 </section>
 <div class="grid two">
@@ -12,14 +12,14 @@
         <h2>Active lecture sessions</h2>
         <p class="muted">Only sessions for courses where you are enrolled are displayed here.</p>
         <table>
-            <thead><tr><th>Course</th><th>Lecture</th><th>Time</th><th></th></tr></thead>
+            <thead><tr><th>Course</th><th>Lecture</th><th>Time</th><th>Registration method</th></tr></thead>
             <tbody>
             {% for session in active_sessions %}
             <tr>
                 <td>{{ session.course_code }}</td>
                 <td>{{ session.topic }}</td>
                 <td>{{ session.session_date }} {{ session.start_time }}-{{ session.end_time }}</td>
-                <td><a class="table-action" href="/a/{{ session.token }}">Register now</a></td>
+                <td><span class="muted">Scan classroom QR code</span></td>
             </tr>
             {% else %}
             <tr><td colspan="4" class="muted">No active sessions are available for your enrolled courses.</td></tr>

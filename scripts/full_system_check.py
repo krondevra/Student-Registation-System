@@ -95,13 +95,13 @@ def main() -> int:
         qr_ok = response.status_code == 200 and "data:image/png;base64" in response.text and f"/a/{token}" in response.text
         runner.expect("QR code and registration link generated", qr_ok, f"status={response.status_code}")
 
-        # 4. Student dashboard shows active sessions without a browser QR scanner button.
+        # 4. Student dashboard shows active sessions without direct registration or browser QR scanner buttons.
         logout(client)
         response = login(client, "student2")
         runner.expect("Student2 login", response.status_code == 303 and response.headers.get("location") == "/student/dashboard", f"status={response.status_code}")
         response = client.get("/student/dashboard")
-        active_ok = response.status_code == 200 and "Scan QR / enter code" not in response.text and "/student/scan" not in response.text and "Full system check lecture" in response.text
-        runner.expect("Student active sessions without browser QR scanner", active_ok, f"status={response.status_code}")
+        active_ok = response.status_code == 200 and "Scan QR / enter code" not in response.text and "/student/scan" not in response.text and "Register now" not in response.text and f"/a/{token}" not in response.text and "Scan classroom QR code" in response.text and "Full system check lecture" in response.text
+        runner.expect("Student active sessions without direct registration button", active_ok, f"status={response.status_code}")
 
         # 5. Enrolled student registers attendance through the QR/link attendance endpoint.
         response = client.get(f"/a/{token}")

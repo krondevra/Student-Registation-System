@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 import os
 from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -70,15 +70,6 @@ def public_base_url(request: Request) -> str:
     return str(request.base_url).rstrip("/")
 
 
-def extract_attendance_token(value: str) -> str:
-    cleaned = value.strip()
-    if not cleaned:
-        return ""
-    if "/a/" in cleaned:
-        path = urlparse(cleaned).path if "://" in cleaned else cleaned
-        return path.split("/a/", 1)[1].split("/", 1)[0].strip()
-    return cleaned
-
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
@@ -132,19 +123,6 @@ def student_dashboard(request: Request):
         "student_dashboard.html",
         {"user": user, "history": history, "enrolments": enrolments, "active_sessions": active_sessions},
     )
-
-
-@app.post("/student/register-token")
-def student_register_token(request: Request, attendance_link_or_code: str = Form("")):
-    user = current_user(request)
-    if not user:
-        return login_redirect(request)
-    if not user.is_student():
-        return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Access denied", "message": "Student role is required.", "success": False}, status_code=403)
-    token = extract_attendance_token(attendance_link_or_code)
-    if not token:
-        return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Invalid code", "message": "Enter a valid attendance link or QR code value.", "success": False}, status_code=400)
-    return redirect(f"/a/{quote(token)}")
 
 
 @app.get("/lecturer/dashboard", response_class=HTMLResponse)

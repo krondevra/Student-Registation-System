@@ -3,7 +3,7 @@
 [PASS] Session stored in SQLite - session_id=1
 [PASS] QR code and registration link generated - status=200
 [PASS] Student2 login - status=303
-[PASS] Student active sessions without browser QR scanner - status=200
+[PASS] Student active sessions without direct registration button - status=200
 [PASS] Student2 attendance registration - status=200
 [PASS] Duplicate attendance prevention - status=409
 [PASS] Student attendance history - status=200
