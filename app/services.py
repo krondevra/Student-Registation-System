@@ -45,21 +45,32 @@ class LectureService:
         self.sessions = sessions or LectureSessionRepository()
         self.courses = courses or CourseRepository()
 
-    def create_session(self, lecturer_id: int, course_id: int, topic: str, room: str, session_date: str, start_time: str) -> LectureSession:
+    def create_session(self, lecturer_id: int, course_id: int, topic: str, room: str, session_date: str, start_time: str, end_time: str) -> LectureSession:
         if not self.courses.lecturer_owns_course(lecturer_id, course_id):
             raise PermissionError("The lecturer can create sessions only for assigned courses.")
         cleaned_topic = topic.strip()
         cleaned_room = room.strip()
-        if not cleaned_topic or not cleaned_room or not session_date or not start_time:
+        if not cleaned_topic or not cleaned_room or not session_date or not start_time or not end_time:
             raise ValueError("All lecture session fields are required.")
+        if end_time <= start_time:
+            raise ValueError("End time must be later than start time.")
         token = secrets.token_urlsafe(18)
-        return self.sessions.create(course_id, lecturer_id, cleaned_topic, cleaned_room, session_date, start_time, token)
+        return self.sessions.create(course_id, lecturer_id, cleaned_topic, cleaned_room, session_date, start_time, end_time, token)
+
+    def close_session(self, lecturer_id: int, session_id: int) -> bool:
+        session = self.sessions.get(session_id)
+        if session is None or session.lecturer_id != lecturer_id:
+            return False
+        return self.sessions.close(session_id, lecturer_id)
 
     def lecturer_sessions(self, lecturer_id: int) -> list[dict[str, Any]]:
         return self.sessions.list_for_lecturer(lecturer_id)
 
     def all_sessions(self) -> list[dict[str, Any]]:
         return self.sessions.list_all()
+
+    def active_sessions_for_student(self, student_id: int) -> list[dict[str, Any]]:
+        return self.sessions.active_for_student(student_id)
 
     def session_by_token(self, token: str) -> Optional[LectureSession]:
         return self.sessions.get_by_token(token)

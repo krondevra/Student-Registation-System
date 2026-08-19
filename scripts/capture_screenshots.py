@@ -61,6 +61,7 @@ def main() -> int:
                 "room": "Auditorium 305",
                 "session_date": "2026-05-15",
                 "start_time": "09:00",
+                "end_time": "10:30",
             },
             follow_redirects=True,
         )

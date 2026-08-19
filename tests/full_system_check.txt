@@ -3,6 +3,9 @@
 [PASS] Session stored in SQLite - session_id=1
 [PASS] QR code and registration link generated - status=200
 [PASS] Student2 login - status=303
+[PASS] Student active sessions and QR scan entry - status=200
+[PASS] Student QR scan/manual code page - status=200
+[PASS] Manual registration link redirects to attendance endpoint - status=303
 [PASS] Student2 attendance registration - status=200
 [PASS] Duplicate attendance prevention - status=409
 [PASS] Student attendance history - status=200
@@ -12,6 +15,9 @@
 [PASS] Lecturer attendance report - status=200
 [PASS] Admin login - status=303
 [PASS] Admin users/courses overview - status=200
+[PASS] Lecturer login before closing session - status=303
+[PASS] Lecturer closes attendance registration - status=303
+[PASS] Closed session stored in SQLite - active=0
 [PASS] Attendance database count - count=1
 
-Summary: 15 passed, 0 failed.
+Summary: 21 passed, 0 failed.

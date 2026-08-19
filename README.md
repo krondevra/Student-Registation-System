@@ -7,9 +7,12 @@ A Python/FastAPI web prototype for a Software Engineering / Individual Project 3
 - Login system with student, lecturer, and administrator roles.
 - Automatically created demo accounts.
 - Lecturer dashboard.
-- Lecture session creation.
+- Lecture session creation with start and end time.
 - QR code and registration link generation.
 - Student attendance registration through QR/link.
+- Student QR scanner page with manual link/token fallback.
+- Active lecture sessions displayed on the student dashboard.
+- Lecturer session closing to stop further registrations.
 - Enrolment check before attendance registration.
 - Duplicate attendance prevention.
 - Student attendance history.
@@ -73,6 +76,10 @@ PUBLIC_BASE_URL=http://YOUR_LAPTOP_IP:8000 ./run_lan.sh
 ```
 
 If another device cannot open the URL, check that both devices are on the same network and that the laptop firewall allows incoming connections to port `8000`.
+
+## Student QR scanning note
+
+The student dashboard has a **Scan QR / enter code** button. It opens a page that attempts camera QR scanning through the browser. Some browsers block camera access on plain `http://192.168...` addresses. The page also includes a manual form where a student can paste the registration link or token, and the student dashboard displays active sessions for the student's enrolled courses.
 
 ## Automated checks
 

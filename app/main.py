@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 import os
 from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -70,6 +70,16 @@ def public_base_url(request: Request) -> str:
     return str(request.base_url).rstrip("/")
 
 
+def extract_attendance_token(value: str) -> str:
+    cleaned = value.strip()
+    if not cleaned:
+        return ""
+    if "/a/" in cleaned:
+        path = urlparse(cleaned).path if "://" in cleaned else cleaned
+        return path.split("/a/", 1)[1].split("/", 1)[0].strip()
+    return cleaned
+
+
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
     user = current_user(request)
@@ -116,7 +126,35 @@ def student_dashboard(request: Request):
         return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Access denied", "message": "Student role is required.", "success": False}, status_code=403)
     history = attendance_service.student_history(user.id)
     enrolments = course_service.enrolments_for_student(user.id)
-    return templates.TemplateResponse(request, "student_dashboard.html", {"user": user, "history": history, "enrolments": enrolments})
+    active_sessions = lecture_service.active_sessions_for_student(user.id)
+    return templates.TemplateResponse(
+        request,
+        "student_dashboard.html",
+        {"user": user, "history": history, "enrolments": enrolments, "active_sessions": active_sessions},
+    )
+
+
+@app.get("/student/scan", response_class=HTMLResponse)
+def student_scan_page(request: Request):
+    user = current_user(request)
+    if not user:
+        return login_redirect(request)
+    if not user.is_student():
+        return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Access denied", "message": "Student role is required.", "success": False}, status_code=403)
+    return templates.TemplateResponse(request, "student_scan.html", {"user": user})
+
+
+@app.post("/student/register-token")
+def student_register_token(request: Request, attendance_link_or_code: str = Form("")):
+    user = current_user(request)
+    if not user:
+        return login_redirect(request)
+    if not user.is_student():
+        return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Access denied", "message": "Student role is required.", "success": False}, status_code=403)
+    token = extract_attendance_token(attendance_link_or_code)
+    if not token:
+        return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Invalid code", "message": "Enter a valid attendance link or QR code value.", "success": False}, status_code=400)
+    return redirect(f"/a/{quote(token)}")
 
 
 @app.get("/lecturer/dashboard", response_class=HTMLResponse)
@@ -139,6 +177,7 @@ def create_lecture_session(
     room: str = Form(...),
     session_date: str = Form(...),
     start_time: str = Form(...),
+    end_time: str = Form(...),
 ):
     user = current_user(request)
     if not user:
@@ -146,7 +185,7 @@ def create_lecture_session(
     if not user.is_lecturer():
         return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Access denied", "message": "Lecturer role is required.", "success": False}, status_code=403)
     try:
-        session = lecture_service.create_session(user.id, course_id, topic, room, session_date, start_time)
+        session = lecture_service.create_session(user.id, course_id, topic, room, session_date, start_time, end_time)
     except (ValueError, PermissionError) as error:
         return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Session was not created", "message": str(error), "success": False}, status_code=400)
     return redirect(f"/lecturer/session/{session.id}")
@@ -171,6 +210,19 @@ def lecturer_session_detail(request: Request, session_id: int):
         "session_detail.html",
         {"user": user, "session": session, "course": course, "registration_url": registration_url, "qr_data_url": qr_data_url, "attendance_count": attendance_count},
     )
+
+
+@app.post("/lecturer/session/{session_id}/close")
+def close_lecture_session(request: Request, session_id: int):
+    user = current_user(request)
+    if not user:
+        return login_redirect(request)
+    if not user.is_lecturer():
+        return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Access denied", "message": "Lecturer role is required.", "success": False}, status_code=403)
+    closed = lecture_service.close_session(user.id, session_id)
+    if not closed:
+        return templates.TemplateResponse(request, "message.html", {"user": user, "title": "Session was not closed", "message": "Lecture session was not found or does not belong to the current lecturer.", "success": False}, status_code=404)
+    return redirect(f"/lecturer/session/{session_id}")
 
 
 @app.get("/a/{token}", response_class=HTMLResponse)

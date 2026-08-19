@@ -14,7 +14,7 @@
         <tbody>
         {% for item in report %}
         <tr>
-            <td>{{ item.session_date }} {{ item.start_time }}</td>
+            <td>{{ item.session_date }} {{ item.start_time }}{% if item.end_time %}-{{ item.end_time }}{% endif %}</td>
             <td>{{ item.course_code }}</td>
             <td>{{ item.topic }}</td>
             <td>{{ item.student_name }} ({{ item.student_username }})</td>

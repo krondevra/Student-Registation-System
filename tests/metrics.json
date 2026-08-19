@@ -1,17 +1,17 @@
 {
   "system": {
     "NC": 22,
-    "NOM": 58,
+    "NOM": 63,
     "DIT": 1,
-    "LOC": 732
+    "LOC": 828
   },
   "averages": {
-    "WMC": 2.64,
+    "WMC": 2.86,
     "NOC": 0.14,
     "DIT": 0.14,
     "CBO": 1.18,
-    "RFC": 6.5,
-    "LCOM": 1.91
+    "RFC": 6.91,
+    "LCOM": 2.55
   },
   "classes": {
     "SessionManager": {
@@ -79,12 +79,12 @@
     },
     "LectureSession": {
       "file": "models.py",
-      "WMC": 3,
+      "WMC": 4,
       "NOC": 0,
       "DIT": 0,
       "CBO": 0,
-      "RFC": 4,
-      "LCOM": 3
+      "RFC": 6,
+      "LCOM": 6
     },
     "AttendanceRecord": {
       "file": "models.py",
@@ -142,12 +142,12 @@
     },
     "LectureSessionRepository": {
       "file": "repositories.py",
-      "WMC": 5,
+      "WMC": 7,
       "NOC": 0,
       "DIT": 0,
       "CBO": 1,
-      "RFC": 13,
-      "LCOM": 10
+      "RFC": 15,
+      "LCOM": 21
     },
     "AttendanceRepository": {
       "file": "repositories.py",
@@ -178,11 +178,11 @@
     },
     "LectureService": {
       "file": "services.py",
-      "WMC": 5,
+      "WMC": 7,
       "NOC": 0,
       "DIT": 0,
       "CBO": 3,
-      "RFC": 16,
+      "RFC": 21,
       "LCOM": 0
     },
     "AttendanceService": {
@@ -215,11 +215,11 @@
   },
   "file_loc": {
     "auth.py": 27,
-    "database.py": 127,
-    "main.py": 164,
-    "models.py": 82,
+    "database.py": 134,
+    "main.py": 214,
+    "models.py": 87,
     "qr_service.py": 10,
-    "repositories.py": 222,
-    "services.py": 100
+    "repositories.py": 247,
+    "services.py": 109
   }
 }

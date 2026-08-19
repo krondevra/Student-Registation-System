@@ -1,6 +1,6 @@
-$ /mnt/data/work_srs/Student_registration_system/venv/bin/python -m pytest -q /mnt/data/work_srs/Student_registration_system/tests
+$ /opt/pyvenv/bin/python -m pytest -q /mnt/data/work_v3/Student_registration_system/tests
 
-.........                                                                [100%]
-9 passed in 5.77s
+............                                                             [100%]
+12 passed in 7.36s
 
 Exit code: 0

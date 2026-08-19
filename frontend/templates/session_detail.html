@@ -4,15 +4,27 @@
     <div>
         <p class="eyebrow">QR registration</p>
         <h1>{{ session.topic }}</h1>
-        <p class="muted">{{ course.code }} - {{ course.name }} · {{ session.session_date }} {{ session.start_time }} · {{ session.room }}</p>
+        <p class="muted">{{ course.code }} - {{ course.name }} · {{ session.schedule_label() }} · {{ session.room }}</p>
+        <p><span class="badge {{ 'open' if session.active else 'closed' }}">{{ session.status_label() }}</span></p>
     </div>
-    <a class="button secondary" href="/lecturer/dashboard">Back to dashboard</a>
+    <div class="actions">
+        {% if session.active %}
+        <form method="post" action="/lecturer/session/{{ session.id }}/close">
+            <button class="button danger" type="submit">Close registration</button>
+        </form>
+        {% endif %}
+        <a class="button secondary" href="/lecturer/dashboard">Back to dashboard</a>
+    </div>
 </section>
 <div class="grid two">
     <section class="card center-card">
         <h2>QR code</h2>
+        {% if session.active %}
         <img class="qr" src="{{ qr_data_url }}" alt="QR code for attendance registration">
         <p class="muted">Students must be logged in with a student account and enrolled in the course.</p>
+        {% else %}
+        <p class="alert error">This session is closed. The QR link is kept for reference, but new attendance registration is blocked.</p>
+        {% endif %}
     </section>
     <section class="card">
         <h2>Registration link</h2>

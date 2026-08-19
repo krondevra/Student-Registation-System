@@ -121,3 +121,51 @@ tr:last-child td { border-bottom: none; }
     .hero-card h1 { font-size: 32px; }
     .section-head { align-items: flex-start; flex-direction: column; }
 }
+
+.block-spaced {
+    margin-top: 22px;
+}
+
+.small-note {
+    font-size: 13px;
+}
+
+.qr-video {
+    width: 100%;
+    min-height: 260px;
+    background: #0f172a;
+    border-radius: 14px;
+    border: 1px solid #d8dee9;
+    object-fit: cover;
+    margin: 12px 0;
+}
+
+.alert.info {
+    background: #eef6ff;
+    color: #1d4f85;
+    border: 1px solid #bdd7f0;
+}
+
+.badge.open {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge.closed {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.button.danger {
+    background: #b42318;
+    color: #ffffff;
+    border-color: #b42318;
+}
+
+.button.danger:hover {
+    background: #8f1d14;
+}
+
+.table-action {
+    font-weight: 700;
+}

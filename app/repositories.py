@@ -28,6 +28,7 @@ def _row_to_session(row: sqlite3.Row | None) -> Optional[LectureSession]:
         room=row["room"],
         session_date=row["session_date"],
         start_time=row["start_time"],
+        end_time=row["end_time"],
         token=row["token"],
         active=row["active"],
         created_at=row["created_at"],
@@ -126,14 +127,14 @@ class EnrollmentRepository:
 
 
 class LectureSessionRepository:
-    def create(self, course_id: int, lecturer_id: int, topic: str, room: str, session_date: str, start_time: str, token: str) -> LectureSession:
+    def create(self, course_id: int, lecturer_id: int, topic: str, room: str, session_date: str, start_time: str, end_time: str, token: str) -> LectureSession:
         with get_connection() as connection:
             cursor = connection.execute(
                 """
-                INSERT INTO lecture_sessions(course_id, lecturer_id, topic, room, session_date, start_time, token)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO lecture_sessions(course_id, lecturer_id, topic, room, session_date, start_time, end_time, token)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (course_id, lecturer_id, topic, room, session_date, start_time, token),
+                (course_id, lecturer_id, topic, room, session_date, start_time, end_time, token),
             )
             connection.commit()
             session_id = cursor.lastrowid
@@ -152,6 +153,32 @@ class LectureSessionRepository:
         with get_connection() as connection:
             row = connection.execute("SELECT * FROM lecture_sessions WHERE token = ?", (token,)).fetchone()
         return _row_to_session(row)
+
+    def close(self, session_id: int, lecturer_id: int) -> bool:
+        with get_connection() as connection:
+            cursor = connection.execute(
+                "UPDATE lecture_sessions SET active = 0 WHERE id = ? AND lecturer_id = ?",
+                (session_id, lecturer_id),
+            )
+            connection.commit()
+        return cursor.rowcount > 0
+
+    def active_for_student(self, student_id: int) -> list[dict[str, Any]]:
+        with get_connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT lecture_sessions.*, courses.code AS course_code, courses.name AS course_name,
+                       users.full_name AS lecturer_name
+                FROM lecture_sessions
+                JOIN courses ON courses.id = lecture_sessions.course_id
+                JOIN enrolments ON enrolments.course_id = courses.id
+                JOIN users ON users.id = lecture_sessions.lecturer_id
+                WHERE enrolments.student_id = ? AND lecture_sessions.active = 1
+                ORDER BY lecture_sessions.session_date DESC, lecture_sessions.start_time DESC
+                """,
+                (student_id,),
+            ).fetchall()
+        return [dict(row) for row in rows]
 
     def list_for_lecturer(self, lecturer_id: int) -> list[dict[str, Any]]:
         with get_connection() as connection:
@@ -217,7 +244,7 @@ class AttendanceRepository:
             rows = connection.execute(
                 """
                 SELECT attendance_records.registered_at, attendance_records.status,
-                       lecture_sessions.topic, lecture_sessions.room, lecture_sessions.session_date, lecture_sessions.start_time,
+                       lecture_sessions.topic, lecture_sessions.room, lecture_sessions.session_date, lecture_sessions.start_time, lecture_sessions.end_time,
                        courses.code AS course_code, courses.name AS course_name
                 FROM attendance_records
                 JOIN lecture_sessions ON lecture_sessions.id = attendance_records.session_id
@@ -235,7 +262,7 @@ class AttendanceRepository:
                 """
                 SELECT attendance_records.registered_at, attendance_records.status,
                        students.full_name AS student_name, students.username AS student_username,
-                       lecture_sessions.topic, lecture_sessions.session_date, lecture_sessions.start_time, lecture_sessions.room,
+                       lecture_sessions.topic, lecture_sessions.session_date, lecture_sessions.start_time, lecture_sessions.end_time, lecture_sessions.room,
                        courses.code AS course_code, courses.name AS course_name
                 FROM attendance_records
                 JOIN users AS students ON students.id = attendance_records.student_id

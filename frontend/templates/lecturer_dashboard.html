@@ -4,7 +4,7 @@
     <div>
         <p class="eyebrow">Lecturer area</p>
         <h1>Lecture sessions</h1>
-        <p class="muted">Create a lecture session and share the generated QR code or registration link with students.</p>
+        <p class="muted">Create a lecture session, define its start and end time, and share the generated QR code or registration link with students.</p>
     </div>
     <a class="button secondary" href="/lecturer/report">Open attendance report</a>
 </section>
@@ -32,6 +32,9 @@
                 <label>Start time
                     <input name="start_time" type="time" value="{{ now }}" required>
                 </label>
+                <label>End time
+                    <input name="end_time" type="time" value="23:59" required>
+                </label>
             </div>
             <button class="button primary" type="submit">Create session</button>
         </form>
@@ -39,18 +42,19 @@
     <section class="card">
         <h2>Existing sessions</h2>
         <table>
-            <thead><tr><th>Course</th><th>Topic</th><th>Date</th><th>Registered</th><th></th></tr></thead>
+            <thead><tr><th>Course</th><th>Topic</th><th>Time</th><th>Status</th><th>Registered</th><th></th></tr></thead>
             <tbody>
             {% for session in sessions %}
             <tr>
                 <td>{{ session.course_code }}</td>
                 <td>{{ session.topic }}</td>
-                <td>{{ session.session_date }} {{ session.start_time }}</td>
+                <td>{{ session.session_date }} {{ session.start_time }}{% if session.end_time %}-{{ session.end_time }}{% endif %}</td>
+                <td><span class="badge {{ 'open' if session.active else 'closed' }}">{{ 'Open' if session.active else 'Closed' }}</span></td>
                 <td>{{ session.attendance_count }}</td>
                 <td><a href="/lecturer/session/{{ session.id }}">Open</a></td>
             </tr>
             {% else %}
-            <tr><td colspan="5" class="muted">No sessions have been created yet.</td></tr>
+            <tr><td colspan="6" class="muted">No sessions have been created yet.</td></tr>
             {% endfor %}
             </tbody>
         </table>

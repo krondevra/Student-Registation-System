@@ -74,6 +74,7 @@ def main() -> int:
                 "room": "Demo room",
                 "session_date": date.today().isoformat(),
                 "start_time": "10:00",
+                "end_time": "11:30",
             },
             follow_redirects=False,
         )
@@ -94,10 +95,24 @@ def main() -> int:
         qr_ok = response.status_code == 200 and "data:image/png;base64" in response.text and f"/a/{token}" in response.text
         runner.expect("QR code and registration link generated", qr_ok, f"status={response.status_code}")
 
-        # 4. Enrolled student registers attendance.
+        # 4. Student dashboard shows the scan/manual registration path and active sessions.
         logout(client)
         response = login(client, "student2")
         runner.expect("Student2 login", response.status_code == 303 and response.headers.get("location") == "/student/dashboard", f"status={response.status_code}")
+        response = client.get("/student/dashboard")
+        active_ok = response.status_code == 200 and "Scan QR / enter code" in response.text and "Full system check lecture" in response.text
+        runner.expect("Student active sessions and QR scan entry", active_ok, f"status={response.status_code}")
+        response = client.get("/student/scan")
+        runner.expect("Student QR scan/manual code page", response.status_code == 200 and "Scan attendance QR code" in response.text, f"status={response.status_code}")
+
+        # 5. Enrolled student registers attendance via the manual link parser.
+        response = client.post(
+            "/student/register-token",
+            data={"attendance_link_or_code": f"http://127.0.0.1:8000/a/{token}"},
+            follow_redirects=False,
+        )
+        manual_ok = response.status_code == 303 and response.headers.get("location") == f"/a/{token}"
+        runner.expect("Manual registration link redirects to attendance endpoint", manual_ok, f"status={response.status_code}")
         response = client.get(f"/a/{token}")
         runner.expect("Student2 attendance registration", response.status_code == 200 and "Attendance registered" in response.text, f"status={response.status_code}")
 
@@ -133,7 +148,18 @@ def main() -> int:
         admin_ok = response.status_code == 200 and "Users" in response.text and "Courses" in response.text and "Database Design" in response.text
         runner.expect("Admin users/courses overview", admin_ok, f"status={response.status_code}")
 
-        # 10. Database contains exactly one attendance record for the checked session.
+        # 10. Lecturer can close the session and the system stores the closed status.
+        logout(client)
+        response = login(client, "lecturer1")
+        runner.expect("Lecturer login before closing session", response.status_code == 303, f"status={response.status_code}")
+        response = client.post(f"/lecturer/session/{session_id}/close", follow_redirects=False)
+        close_ok = response.status_code == 303 and response.headers.get("location") == f"/lecturer/session/{session_id}"
+        runner.expect("Lecturer closes attendance registration", close_ok, f"status={response.status_code}")
+        with get_connection() as connection:
+            active = connection.execute("SELECT active FROM lecture_sessions WHERE id = ?", (session_id,)).fetchone()[0]
+        runner.expect("Closed session stored in SQLite", active == 0, f"active={active}")
+
+        # 11. Database contains exactly one attendance record for the checked session.
         with get_connection() as connection:
             count = connection.execute("SELECT COUNT(*) FROM attendance_records WHERE session_id = ?", (session_id,)).fetchone()[0]
         runner.expect("Attendance database count", count == 1, f"count={count}")

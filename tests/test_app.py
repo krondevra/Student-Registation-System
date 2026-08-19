@@ -37,6 +37,7 @@ def create_session_as_lecturer(client: TestClient, course_id: int = 1, topic: st
             "room": "Test room",
             "session_date": "2026-05-15",
             "start_time": "09:00",
+            "end_time": "10:30",
         },
         follow_redirects=False,
     )
@@ -141,3 +142,48 @@ def test_admin_overview_page(client):
     assert "Courses" in response.text
     assert "Alice Student" in response.text
     assert "Software Engineering" in response.text
+
+
+def test_student_dashboard_has_scan_button_and_active_sessions(client):
+    session_id, token = create_session_as_lecturer(client, course_id=2, topic="Active database lecture")
+    client.get("/logout")
+    assert login(client, "student2").status_code == 303
+    response = client.get("/student/dashboard")
+    assert response.status_code == 200
+    assert "Scan QR / enter code" in response.text
+    assert "Active lecture sessions" in response.text
+    assert "Active database lecture" in response.text
+    assert f"/a/{token}" in response.text
+
+
+def test_student_scan_page_and_manual_registration_form(client):
+    _, token = create_session_as_lecturer(client, course_id=2, topic="Manual token lecture")
+    client.get("/logout")
+    assert login(client, "student2").status_code == 303
+    scan_page = client.get("/student/scan")
+    assert scan_page.status_code == 200
+    assert "Scan attendance QR code" in scan_page.text
+    response = client.post(
+        "/student/register-token",
+        data={"attendance_link_or_code": f"http://127.0.0.1:8000/a/{token}"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == f"/a/{token}"
+    registered = client.get(response.headers["location"])
+    assert registered.status_code == 200
+    assert "Attendance registered" in registered.text
+
+
+def test_lecturer_can_close_session_and_block_registration(client):
+    session_id, token = create_session_as_lecturer(client, course_id=2, topic="Close session lecture")
+    close_response = client.post(f"/lecturer/session/{session_id}/close", follow_redirects=False)
+    assert close_response.status_code == 303
+    with get_connection() as connection:
+        active = connection.execute("SELECT active FROM lecture_sessions WHERE id = ?", (session_id,)).fetchone()[0]
+    assert active == 0
+    client.get("/logout")
+    assert login(client, "student2").status_code == 303
+    response = client.get(f"/a/{token}")
+    assert response.status_code == 409
+    assert "Session closed" in response.text

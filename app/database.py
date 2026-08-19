@@ -69,6 +69,7 @@ SCHEMA_SQL: Iterable[str] = [
         room TEXT NOT NULL,
         session_date TEXT NOT NULL,
         start_time TEXT NOT NULL,
+        end_time TEXT NOT NULL,
         token TEXT NOT NULL UNIQUE,
         active INTEGER NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -99,8 +100,16 @@ def init_db(reset: bool = False) -> None:
     with get_connection() as connection:
         for statement in SCHEMA_SQL:
             connection.execute(statement)
+        migrate_existing_schema(connection)
         seed_demo_data(connection)
         connection.commit()
+
+
+def migrate_existing_schema(connection: sqlite3.Connection) -> None:
+    """Apply small SQLite migrations for users who already have v1/v2 databases."""
+    lecture_columns = {row[1] for row in connection.execute("PRAGMA table_info(lecture_sessions)").fetchall()}
+    if "end_time" not in lecture_columns:
+        connection.execute("ALTER TABLE lecture_sessions ADD COLUMN end_time TEXT NOT NULL DEFAULT ''")
 
 
 def seed_demo_data(connection: sqlite3.Connection) -> None:

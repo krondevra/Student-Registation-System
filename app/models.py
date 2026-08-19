@@ -76,6 +76,7 @@ class LectureSession:
     room: str
     session_date: str
     start_time: str
+    end_time: str
     token: str
     active: int
     created_at: str
@@ -87,7 +88,12 @@ class LectureSession:
         return f"/a/{self.token}"
 
     def schedule_label(self) -> str:
+        if self.end_time:
+            return f"{self.session_date} {self.start_time}-{self.end_time}"
         return f"{self.session_date} {self.start_time}"
+
+    def status_label(self) -> str:
+        return "Open" if self.is_active() else "Closed"
 
 
 @dataclass

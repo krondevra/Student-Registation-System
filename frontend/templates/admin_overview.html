@@ -44,12 +44,12 @@
     <section class="card">
         <h2>Lecture sessions</h2>
         <table>
-            <thead><tr><th>Course</th><th>Topic</th><th>Lecturer</th><th>Date</th></tr></thead>
+            <thead><tr><th>Course</th><th>Topic</th><th>Lecturer</th><th>Date</th><th>Status</th></tr></thead>
             <tbody>
             {% for session in overview.sessions %}
-            <tr><td>{{ session.course_code }}</td><td>{{ session.topic }}</td><td>{{ session.lecturer_name }}</td><td>{{ session.session_date }} {{ session.start_time }}</td></tr>
+            <tr><td>{{ session.course_code }}</td><td>{{ session.topic }}</td><td>{{ session.lecturer_name }}</td><td>{{ session.session_date }} {{ session.start_time }}{% if session.end_time %}-{{ session.end_time }}{% endif %}</td><td><span class="badge {{ 'open' if session.active else 'closed' }}">{{ 'Open' if session.active else 'Closed' }}</span></td></tr>
             {% else %}
-            <tr><td colspan="4" class="muted">No sessions have been created yet.</td></tr>
+            <tr><td colspan="5" class="muted">No sessions have been created yet.</td></tr>
             {% endfor %}
             </tbody>
         </table>
