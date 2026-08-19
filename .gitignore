@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+*.pyc
+app/student_registration.db
+tests/test_results.txt
+tests/full_system_check.txt
+tests/metrics.txt
+tests/metrics.json
+report/report.docx
+report/report.pdf
+report/report.html
+report/report.md
+report/assets/diagrams/*.png
+report/assets/screenshots/*.png
+diagrams/*.png
+screenshots/*.png
