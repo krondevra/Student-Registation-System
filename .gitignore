@@ -1,8 +1,13 @@
+.tmp/
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
 app/student_registration.db
 tests/test_results.txt
 tests/full_system_check.txt
 tests/metrics.txt
 tests/metrics.json
+.env
+.DS_Store
+.claude/
