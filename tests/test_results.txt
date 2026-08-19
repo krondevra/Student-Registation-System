@@ -1,6 +1,6 @@
-$ /mnt/data/v6_clean/Student_registration_system/venv/bin/python -m pytest -q /mnt/data/v6_clean/Student_registration_system/tests
+$ /mnt/data/report_work/Student_registration_system/venv/bin/python -m pytest -q /mnt/data/report_work/Student_registration_system/tests
 
 ...........                                                              [100%]
-11 passed in 9.50s
+11 passed in 9.19s
 
 Exit code: 0
